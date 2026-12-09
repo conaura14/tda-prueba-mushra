@@ -6,7 +6,7 @@
 <title>Laboratorio de códecs</title>
 <meta name="claude:search" content="Portada de un estudio comparativo de los códecs de audio MP3, AAC y Opus a 64, 86, 128 y 192 kbps, hecho para la asignatura de Tratamiento Digital de Audio. Da acceso a una demo interactiva para escuchar lo que pierde cada códec y a una prueba de escucha MUSHRA para puntuarlos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="estilo.css">
 <style>
 .portada{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
@@ -14,7 +14,7 @@
 .tarjeta h2{margin-top:0}
 .tarjeta .boton{display:inline-flex;align-items:center;text-decoration:none;margin-top:8px}
 .cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
-.cifras b{display:block;font:700 30px/1 "Inter Tight",Inter,sans-serif;color:#fff}
+.cifras b{display:block;font:700 40px/1 "Space Grotesk",Inter,sans-serif;color:#fff}
 .cifras span{font-size:14px;color:var(--lima)}
 @media(max-width:760px){.portada{grid-template-columns:minmax(0,1fr)}.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -33,19 +33,19 @@
       </div>
     </div>
     <svg class="ondas" viewBox="0 0 480 300" role="img" aria-label="Una onda original y su versión comprimida, con el ruido de codificación escondido bajo la curva de enmascaramiento">
-      <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e6f5c8" stop-opacity=".55"/><stop offset="1" stop-color="#e6f5c8" stop-opacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFD3E6" stop-opacity=".55"/><stop offset="1" stop-color="#FFD3E6" stop-opacity="0"/></linearGradient></defs>
       <path d="M0 230 C60 120 90 70 150 90 S240 210 300 150 S400 60 480 120 L480 300 L0 300Z" fill="url(#g)"/>
-      <path d="M0 230 C60 120 90 70 150 90 S240 210 300 150 S400 60 480 120" fill="none" stroke="#e6f5c8" stroke-width="3"/>
-      <path d="M0 262 C60 190 95 160 150 168 S240 250 300 222 S400 170 480 200" fill="none" stroke="#e6f5c8" stroke-width="1.5" stroke-dasharray="6 6" opacity=".8"/>
-      <g fill="#ff6f59">
+      <path d="M0 230 C60 120 90 70 150 90 S240 210 300 150 S400 60 480 120" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+      <path d="M0 262 C60 190 95 160 150 168 S240 250 300 222 S400 170 480 200" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="6 6" opacity=".8"/>
+      <g fill="#2A0B1F">
         <rect x="30" y="266" width="14" height="22" rx="3"/><rect x="70" y="236" width="14" height="52" rx="3"/><rect x="110" y="214" width="14" height="74" rx="3"/>
         <rect x="150" y="226" width="14" height="62" rx="3"/><rect x="190" y="248" width="14" height="40" rx="3"/><rect x="230" y="262" width="14" height="26" rx="3"/>
         <rect x="270" y="250" width="14" height="38" rx="3"/><rect x="310" y="232" width="14" height="56" rx="3"/><rect x="350" y="212" width="14" height="76" rx="3"/>
         <rect x="390" y="220" width="14" height="68" rx="3"/><rect x="430" y="236" width="14" height="52" rx="3"/>
       </g>
       <text x="476" y="108" text-anchor="end" fill="#ffffff" font-size="14" font-family="Inter,sans-serif">espectro de la música</text>
-      <text x="476" y="190" text-anchor="end" fill="#e6f5c8" font-size="13" font-family="Inter,sans-serif">umbral de enmascaramiento</text>
-      <text x="8" y="20" fill="#ff6f59" font-size="13" font-family="Inter,sans-serif">ruido de codificación (barras)</text>
+      <text x="476" y="190" text-anchor="end" fill="#FFD3E6" font-size="13" font-family="Inter,sans-serif">umbral de enmascaramiento</text>
+      <text x="8" y="20" fill="#FFFFFF" font-size="13" font-family="Inter,sans-serif">ruido de codificación (barras)</text>
     </svg>
   </div>
 </header>

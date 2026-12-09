@@ -159,14 +159,15 @@ function espectrograma(canvas, analizador, fs) {
   function dibujar() {
     const W = canvas.width = canvas.clientWidth * devicePixelRatio;
     const H = canvas.height = canvas.clientHeight * devicePixelRatio;
+    g.fillStyle = '#1A0712'; g.fillRect(0, 0, W, H);   // al cambiar de tamaño el lienzo se borra
     return [W, H];
   }
   let [W, H] = dibujar();
   new ResizeObserver(() => { [W, H] = dibujar(); }).observe(canvas);
-  function color(v) { // v en [0, 1] -> verde oscuro, lima, blanco
-    const r = Math.round(255 * Math.min(1, Math.max(0, (v - 0.45) * 2.2)));
-    const gg = Math.round(70 + 185 * Math.min(1, v * 1.3));
-    const b = Math.round(60 + 140 * Math.max(0, v - 0.6) * 2.5);
+  function color(v) { // v en [0, 1] -> ciruela, frambuesa, rosa chicle, blanco
+    const r = Math.round(60 + 195 * Math.min(1, v * 1.35));
+    const gg = Math.round(15 + 240 * Math.min(1, Math.max(0, (v - 0.5) * 2)));
+    const b = Math.round(45 + 150 * Math.min(1, v * 1.1));
     return `rgb(${r},${gg},${Math.min(255, b)})`;
   }
   function paso() {
@@ -177,12 +178,12 @@ function espectrograma(canvas, analizador, fs) {
       const f = fMin * Math.pow(fMax / fMin, 1 - y / H);
       const i = Math.min(datos.length - 1, Math.round(f / fMax * datos.length));
       const v = Math.min(1, Math.max(0, (datos[i] + 120) / 90));
-      g.fillStyle = v < 0.02 ? '#06231f' : color(v);
+      g.fillStyle = v < 0.02 ? '#1A0712' : color(v);
       g.fillRect(col, y, 1, 1);
     }
     requestAnimationFrame(paso);
   }
-  g.fillStyle = '#06231f'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1A0712'; g.fillRect(0, 0, W, H);
   requestAnimationFrame(paso);
   return f => (1 - Math.log(f / fMin) / Math.log(fMax / fMin)); // posición relativa de una frecuencia
 }
