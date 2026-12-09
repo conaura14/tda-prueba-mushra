@@ -28,6 +28,32 @@ input[type=range].fader{width:100%;height:44px;accent-color:var(--verde);cursor:
 .tiempo .cursor{position:absolute;top:10px;width:3px;height:24px;background:var(--coral);border-radius:2px}
 .region{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink-2)}
 .region input{width:150px;accent-color:var(--verde)}
+#v-pantalla.entra,#v-entreacto.entra{animation:entra .35s ease-out}
+@keyframes entra{from{opacity:0;transform:translateX(24px)}}
+.fila[data-banda="0"] .valor{color:#c0392b}.fila[data-banda="1"] .valor{color:#d35400}.fila[data-banda="2"] .valor{color:#9a7d0a}.fila[data-banda="3"] .valor,.fila[data-banda="4"] .valor{color:var(--verde)}
+.entreacto{display:flex;gap:20px;align-items:center}
+.icono{flex:none;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:700 38px/1 "Inter Tight",sans-serif;background:var(--panel);color:var(--ink-2)}
+.icono[data-ok=true]{background:var(--verde);color:var(--lima);animation:pop .4s ease-out}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.perfil{background:var(--verde);color:#fff;border-radius:16px;padding:24px;margin:10px 0 22px}
+.perfil .nota{color:var(--lima)}
+.perfil h3{color:#fff}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.cifras .tarjeta{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);padding:14px}
+.cifras b{display:block;font:700 30px/1.1 "Inter Tight",sans-serif;color:#fff}
+.cifras span{font-size:14px;color:var(--lima)}
+.pbarra{display:grid;grid-template-columns:56px minmax(0,1fr) 40px;gap:10px;align-items:center;margin:6px 0;font-weight:600}
+.pbarra .pista{height:16px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden}
+.pbarra i{display:block;height:100%;border-radius:0 5px 5px 0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.pbarra i[data-codec=mp3]{background:#5aa2f0}.pbarra i[data-codec=aac]{background:#f7915c}.pbarra i[data-codec=opus]{background:#3fd6b0}
+.pbarra span:last-child{text-align:right}
+.juego{border:2px dashed var(--verde);border-radius:16px;padding:20px;margin-top:14px}
+.juego-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.j-marcador{font:700 24px/1 "Inter Tight",sans-serif;color:var(--verde)}
+.j-niveles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.j-niveles i{height:10px;border-radius:5px;background:var(--linea)}
+.j-niveles i.ok{background:var(--verde)}.j-niveles i.ko{background:var(--coral)}.j-niveles i.actual{outline:2px solid var(--verde);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#v-pantalla.entra,#v-entreacto.entra,.icono[data-ok=true]{animation:none}.pbarra i{transition:none}}
 @media(max-width:600px){.fila,.escala{grid-template-columns:72px minmax(0,1fr) 40px;gap:8px}.escala div span{font-size:11px}}
 </style>
 </head>
@@ -89,8 +115,43 @@ input[type=range].fader{width:100%;height:44px;accent-color:var(--verde);cursor:
   <div class="mandos"><button class="boton" id="b-siguiente" type="button">Siguiente</button><span class="nota" id="p-cargando"></span></div>
 </section>
 
+<section id="v-entreacto" class="oculto" aria-live="polite">
+  <div class="entreacto">
+    <div class="icono" id="e-icono" aria-hidden="true"></div>
+    <div>
+      <h2 id="e-titulo"></h2>
+      <p id="e-racha" class="nota" style="font-size:16px"></p>
+    </div>
+  </div>
+  <div class="oculto" id="e-descanso">
+    <div class="aviso" style="margin-top:18px"><strong>¡Mitad hecha!</strong> Quítate los auriculares un minuto, estira las piernas y vuelve con el oído fresco. O, si te apetece, juega:</div>
+    <div class="juego" id="juego">
+      <div class="juego-cab"><h3 style="margin:0">¿Cuál es el original?</h3><span id="j-marcador" class="j-marcador">0 puntos</span></div>
+      <p class="nota" id="j-nivel" style="margin:6px 0 14px">6 niveles. Escucha X e Y: una es el original y la otra está comprimida. Cada nivel es más difícil.</p>
+      <div class="j-niveles" id="j-niveles" aria-hidden="true"></div>
+      <div class="chips" style="margin-top:14px">
+        <button class="boton secundario" id="j-x" type="button">▶ X</button>
+        <button class="boton secundario" id="j-y" type="button">▶ Y</button>
+        <button class="boton" id="j-es-x" type="button">X es el original</button>
+        <button class="boton" id="j-es-y" type="button">Y es el original</button>
+      </div>
+      <p id="j-res" style="margin:12px 0 0;min-height:1.5em"></p>
+      <p><button class="boton secundario" id="j-empezar" type="button">Empezar a jugar</button></p>
+    </div>
+  </div>
+  <div class="tarjeta" style="margin-top:18px"><p class="nota" style="margin:0 0 6px">¿Sabías que…?</p><p id="e-dato" style="margin:0;font-size:18px"></p></div>
+  <p style="margin-top:22px"><button class="boton" id="b-continuar" type="button">Siguiente pantalla</button></p>
+</section>
+
 <section id="v-fin" class="oculto">
   <h2>¡Gracias! Has terminado</h2>
+  <div class="perfil">
+    <p class="nota" style="margin:0">Tu perfil de oyente</p>
+    <h3 id="p-titulo-perfil" style="font-size:34px;margin:4px 0 14px"></h3>
+    <div class="cifras" id="p-cifras"></div>
+    <p class="nota" style="margin:18px 0 8px">Tu nota media a cada códec (todas las tasas)</p>
+    <div id="p-barras"></div>
+  </div>
   <p id="f-estado"></p>
   <div class="mandos">
     <button class="boton" id="b-descargar" type="button">Descargar mis respuestas (CSV)</button>

@@ -19,6 +19,23 @@
   const COLUMNAS = ['oyente', 'pantalla', 'sesion', 'fragmento', 'condicion', 'puntuacion',
     'orden', 'tiempo_s', 'edad', 'auriculares', 'experiencia', 'fecha'];
   const NOMBRES = { ref: 'Original', ancla35: 'Ancla 3,5 kHz', ancla70: 'Ancla 7 kHz' };
+  const BANDAS = ['Mala', 'Pobre', 'Aceptable', 'Buena', 'Excelente'];
+  const banda = v => Math.min(4, Math.floor(v / 20));
+  const NOMBRE_CODEC = { mp3: 'MP3', aac: 'AAC', opus: 'Opus' };
+  // Curiosidades entre pantallas: hablan de los códecs en general, nunca de lo que se acaba de oír
+  const DATOS = [
+    'MP3 nació en el Fraunhofer IIS a finales de los 80; la primera canción usada para afinarlo fue «Tom’s Diner» de Suzanne Vega.',
+    'El oído deja de oír un sonido débil si suena justo después de otro fuerte: es el enmascaramiento temporal, y los códecs lo aprovechan.',
+    'Opus es el códec obligatorio de WebRTC: está detrás de muchas videollamadas que haces en el navegador.',
+    'Un CD gasta 1411 kbps. A 128 kbps un códec tira más del 90 % de los datos… y a menudo no lo notas.',
+    'El «pre-eco» es ruido que aparece antes de un golpe: el códec lo reparte por toda su ventana de análisis.',
+    'Las castañuelas son un clásico para torturar códecs: golpes secos separados por silencio.',
+    'AAC fue diseñado como sucesor de MP3 y es el formato habitual del ecosistema de Apple.',
+    'Por debajo de cierta tasa, MP3 y AAC cortan los agudos: a 64 kbps muchos no pasan de 11-13 kHz.',
+    'Las anclas de 3,5 y 7 kHz de esta prueba son el original con los agudos cortados: sirven de «regla» para la escala.',
+    'MUSHRA significa MUltiple Stimuli with Hidden Reference and Anchor: varios estímulos, referencia oculta y anclas.',
+    'Opus cambia el tamaño de su ventana entre 2,5 y 20 ms; MP3 trabaja con bloques mucho más largos.',
+  ];
   const $ = id => document.getElementById(id);
 
   const rep = new Reproductor();
@@ -102,7 +119,8 @@
   }
 
   async function mostrarPantalla() {
-    ['v-inicio', 'v-fin'].forEach(v => $(v).classList.add('oculto'));
+    ['v-inicio', 'v-fin', 'v-entreacto'].forEach(v => $(v).classList.add('oculto'));
+    $('v-pantalla').classList.remove('entra'); void $('v-pantalla').offsetWidth; $('v-pantalla').classList.add('entra');
     $('v-pantalla').classList.remove('oculto');
     rep.olvidar();
     const def = definicion(estado.orden[estado.indice]);
@@ -161,7 +179,12 @@
         f.type = 'range'; f.min = 0; f.max = 100; f.step = 1; f.value = 50; f.className = 'fader';
         f.setAttribute('aria-label', `Puntuación de ${etiqueta}`);
         const v = document.createElement('span'); v.className = 'valor'; v.textContent = '50';
-        f.oninput = () => { pantalla.valores[clave] = Number(f.value); v.textContent = f.value; };
+        f.oninput = () => {
+          pantalla.valores[clave] = Number(f.value);
+          v.textContent = f.value;
+          d.dataset.banda = banda(Number(f.value));
+          d.title = BANDAS[d.dataset.banda];
+        };
         d.append(f, v);
       } else {
         const t = document.createElement('span'); t.className = 'nota';
@@ -237,10 +260,109 @@
     rep.parar();
     estado.indice += 1;
     estado.completado = estado.indice >= estado.orden.length;
+    if (!def.entrenamiento) {
+      estado.tiempos = [...(estado.tiempos || []), (performance.now() - tInicio) / 1000];
+    }
     guardarLocal();
     if (!def.entrenamiento) guardarRemoto();
-    if (estado.completado) terminar(); else mostrarPantalla();
+    if (estado.completado) { terminar(); return; }
+    if (def.entrenamiento) { mostrarPantalla(); return; }
+    entreacto(def, estimulos, valores);
   };
+
+  /* Pausa breve entre pantallas: ¿encontraste el original escondido?, un dato
+     curioso y, al cambiar de sesión, un descanso. No revela qué códec era cada letra. */
+  function entreacto(def, estimulos, valores) {
+    const letraRef = LETRAS[estimulos.indexOf('ref')];
+    const notaRef = valores.ref;
+    const acierto = notaRef >= 90;
+    estado.aciertos = (estado.aciertos || 0) + (acierto ? 1 : 0);
+    const siguiente = definicion(estado.orden[estado.indice]);
+    const cambioSesion = siguiente.sesion !== def.sesion;
+    const hechas = estado.indice - 1, total = estado.orden.length - 1;
+    const medio = estado.tiempos.reduce((a, b) => a + b, 0) / estado.tiempos.length;
+    const quedan = Math.max(1, Math.round((total - hechas) * medio / 60));
+    $('v-pantalla').classList.add('oculto');
+    const v = $('v-entreacto');
+    v.classList.remove('oculto');
+    v.classList.remove('entra'); void v.offsetWidth; v.classList.add('entra');
+    $('e-icono').textContent = acierto ? '✓' : '·';
+    $('e-icono').dataset.ok = String(acierto);
+    $('e-titulo').textContent = acierto
+      ? `¡Bien! El original escondido era la ${letraRef} y le diste ${notaRef}.`
+      : `El original escondido era la ${letraRef}; le diste ${notaRef}. ¡En la siguiente!`;
+    $('e-racha').textContent = `Has encontrado el original en ${estado.aciertos} de ${hechas} pantallas · quedan ${total - hechas} (unos ${quedan} min)`;
+    $('e-dato').textContent = DATOS[(hechas - 1) % DATOS.length];
+    $('e-descanso').classList.toggle('oculto', !cambioSesion);
+    $('b-continuar').textContent = cambioSesion ? 'Empezar la sesión ' + siguiente.sesion : 'Siguiente pantalla';
+    $('barra').style.width = `${100 * estado.indice / (total + 1)}%`;
+    $('titulo').textContent = `¡${hechas} de ${total} hechas!`;
+    $('subtitulo').textContent = cambioSesion ? 'Fin de la sesión ' + def.sesion + '. Tómate un respiro.' : 'Sigue así: cada pantalla dura un par de minutos.';
+    $('b-continuar').focus();
+  }
+  $('b-continuar').onclick = () => { rep.parar(); $('v-entreacto').classList.add('oculto'); mostrarPantalla(); };
+
+  // ---------------------------------------------------------------- minijuego
+  /* «¿Cuál es el original?»: ABX rápido con el fragmento del ENTRENAMIENTO (que no
+     se puntúa), así no se escuchan de más los fragmentos de la prueba. Los
+     niveles van de lo evidente (ancla de 3,5 kHz) a lo casi imposible (Opus 192). */
+  const NIVELES = [
+    ['ancla35', 'Nivel 1: muy fácil'], ['ancla70', 'Nivel 2: fácil'], ['aac_064', 'Nivel 3: medio'],
+    ['mp3_064', 'Nivel 4: difícil'], ['opus_064', 'Nivel 5: muy difícil'], ['opus_192', 'Nivel 6: ¿oído de murciélago?'],
+  ];
+  const juego = { nivel: 0, puntos: 0, x: null, y: null, resuelto: true, resultados: [] };
+  function pintarNiveles() {
+    $('j-niveles').replaceChildren(...NIVELES.map((_, i) => {
+      const b = document.createElement('i');
+      if (juego.resultados[i] === true) b.className = 'ok';
+      else if (juego.resultados[i] === false) b.className = 'ko';
+      else if (i === juego.nivel) b.className = 'actual';
+      return b;
+    }));
+    $('j-marcador').textContent = `${juego.puntos} ${juego.puntos === 1 ? 'punto' : 'puntos'}`;
+  }
+  async function rondaJuego() {
+    if (juego.nivel >= NIVELES.length) {
+      const frase = juego.puntos === 6 ? '¡Pleno! Tienes un oído excepcional.' : juego.puntos >= 4 ? '¡Muy buen oído!' : 'Lo difícil es normal: a tasas altas los códecs son casi transparentes.';
+      $('j-res').textContent = `Fin del juego: ${juego.puntos} de 6. ${frase}`;
+      $('j-empezar').textContent = 'Jugar otra vez';
+      $('j-empezar').classList.remove('oculto');
+      juego.nivel = 0; juego.puntos = 0; juego.resultados = [];
+      return;
+    }
+    const e = exp.entrenamiento.fragmento;
+    const [cond, nombre] = NIVELES[juego.nivel];
+    $('j-nivel').textContent = `${nombre}. Escucha X e Y y elige el original.`;
+    $('j-res').textContent = 'Cargando…';
+    await rep.iniciar();
+    await Promise.all(['ref', cond].map(c => rep.cargar(`juego/${c}`, rutaAudio(exp.ruta_audio, e, c))));
+    rep.region = [0, null];
+    const xEsRef = Math.random() < 0.5;
+    juego.x = xEsRef ? 'juego/ref' : `juego/${cond}`;
+    juego.y = xEsRef ? `juego/${cond}` : 'juego/ref';
+    juego.resuelto = false;
+    $('j-res').textContent = '';
+    pintarNiveles();
+    rep.reproducir(juego.x);
+  }
+  function responder(eligeX) {
+    if (juego.resuelto) return;
+    juego.resuelto = true;
+    const ok = (eligeX ? juego.x : juego.y) === 'juego/ref';
+    juego.resultados[juego.nivel] = ok;
+    if (ok) juego.puntos++;
+    const comprimido = NIVELES[juego.nivel][0];
+    const etiqueta = NOMBRES[comprimido] || comprimido.replace('_0', ' ').replace('_', ' ').toUpperCase() + ' kbps';
+    $('j-res').textContent = `${ok ? '✓ ¡Correcto!' : '✗ Casi.'} La otra era ${etiqueta}.`;
+    juego.nivel++;
+    pintarNiveles();
+    setTimeout(rondaJuego, 1400);
+  }
+  $('j-empezar').onclick = () => { $('j-empezar').classList.add('oculto'); $('j-res').textContent = ''; pintarNiveles(); rondaJuego(); };
+  $('j-x').onclick = () => { if (juego.x) rep.sonando() === juego.x ? rep.parar() : rep.reproducir(juego.x); };
+  $('j-y').onclick = () => { if (juego.y) rep.sonando() === juego.y ? rep.parar() : rep.reproducir(juego.y); };
+  $('j-es-x').onclick = () => responder(true);
+  $('j-es-y').onclick = () => responder(false);
 
   async function terminar() {
     rep.olvidar();
@@ -250,11 +372,50 @@
     $('titulo').textContent = 'Prueba completada';
     $('subtitulo').textContent = `${estado.filas.length} puntuaciones de ${estado.oyente.alias}.`;
     $('f-csv').value = csv();
+    pintarPerfil();
     $('f-estado').textContent = 'Guardando…';
     const donde = await guardarRemoto();
     $('f-estado').textContent = donde.length
       ? 'Tus respuestas se han guardado automáticamente. No hace falta que hagas nada más.'
       : 'No se han podido guardar solas: descarga el CSV o cópialo y envíaselo a quien organiza la prueba.';
+  }
+
+  /* «Tu perfil de oyente»: se calcula solo con sus propias respuestas. */
+  function pintarPerfil() {
+    const filas = estado.filas;
+    const pant = [...new Set(filas.map(f => f.pantalla))];
+    const refOk = pant.filter(p => filas.some(f => f.pantalla === p && f.condicion === 'ref' && f.puntuacion >= 90)).length;
+    const media = sel => { const v = filas.filter(sel).map(f => Number(f.puntuacion)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const ancla = media(f => f.condicion === 'ancla35');
+    const codecs = ['mp3', 'aac', 'opus'].map(c => ({ c, m: media(f => f.condicion.startsWith(c + '_')) })).filter(x => x.m !== null).sort((a, b) => b.m - a.m);
+    const pctRef = pant.length ? refOk / pant.length : 0;
+    let titulo = 'Oyente en formación';
+    if (pctRef >= 0.85 && ancla !== null && ancla < 30) titulo = 'Oído de oro';
+    else if (pctRef >= 0.6) titulo = 'Oído fino';
+    $('p-titulo-perfil').textContent = titulo;
+    const tarjetas = [
+      ['Original escondido encontrado', `${refOk} de ${pant.length}`],
+      ['Nota media al ancla de 3,5 kHz', ancla === null ? '—' : `${Math.round(ancla)}`],
+      ['Tu códec favorito', codecs.length ? NOMBRE_CODEC[codecs[0].c] : '—'],
+    ];
+    $('p-cifras').replaceChildren(...tarjetas.map(([a, b]) => {
+      const d = document.createElement('div'); d.className = 'tarjeta';
+      const n = document.createElement('b'); n.textContent = b;
+      const t = document.createElement('span'); t.textContent = a;
+      d.append(n, t); return d;
+    }));
+    const barras = codecs.map(({ c, m }) => {
+      const d = document.createElement('div'); d.className = 'pbarra';
+      const n = document.createElement('span'); n.textContent = NOMBRE_CODEC[c];
+      const p = document.createElement('div'); p.className = 'pista';
+      const i = document.createElement('i'); i.dataset.codec = c; i.style.width = '0%';
+      p.appendChild(i);
+      const v = document.createElement('span'); v.textContent = Math.round(m);
+      d.append(n, p, v);
+      requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = `${m}%`; }));
+      return d;
+    });
+    $('p-barras').replaceChildren(...barras);
   }
 
   $('b-copiar').onclick = async () => {
