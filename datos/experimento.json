@@ -1,0 +1,233 @@
+{
+ "nombre": "Comparativa MP3 / AAC / Opus — ETSIT",
+ "norma": "ITU-R BS.1534-3",
+ "sesiones": [
+  {
+   "id": "A",
+   "titulo": "Tasas bajas: 64 y 86 kbps"
+  },
+  {
+   "id": "B",
+   "titulo": "Tasas altas: 128 y 192 kbps"
+  }
+ ],
+ "entrenamiento": {
+  "fragmento": "campanas",
+  "condiciones": [
+   "ref",
+   "ancla35",
+   "ancla70",
+   "mp3_064",
+   "aac_064",
+   "opus_064",
+   "opus_192"
+  ]
+ },
+ "pantallas": [
+  {
+   "id": "A-voz_hombre",
+   "sesion": "A",
+   "fragmento": "voz_hombre",
+   "titulo": "Voz masculina, banda completa",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_064",
+    "aac_064",
+    "opus_064",
+    "mp3_086",
+    "aac_086",
+    "opus_086"
+   ]
+  },
+  {
+   "id": "A-podcast",
+   "sesion": "A",
+   "fragmento": "podcast",
+   "titulo": "Locución con música de fondo",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_064",
+    "aac_064",
+    "opus_064",
+    "mp3_086",
+    "aac_086",
+    "opus_086"
+   ]
+  },
+  {
+   "id": "A-castanuelas",
+   "sesion": "A",
+   "fragmento": "castanuelas",
+   "titulo": "Castañuelas sintéticas",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_064",
+    "aac_064",
+    "opus_064",
+    "mp3_086",
+    "aac_086",
+    "opus_086"
+   ]
+  },
+  {
+   "id": "A-organo",
+   "sesion": "A",
+   "fragmento": "organo",
+   "titulo": "Acordes de órgano de lengüeta",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_064",
+    "aac_064",
+    "opus_064",
+    "mp3_086",
+    "aac_086",
+    "opus_086"
+   ]
+  },
+  {
+   "id": "A-aplausos",
+   "sesion": "A",
+   "fragmento": "aplausos",
+   "titulo": "Aplausos de público",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_064",
+    "aac_064",
+    "opus_064",
+    "mp3_086",
+    "aac_086",
+    "opus_086"
+   ]
+  },
+  {
+   "id": "A-pop",
+   "sesion": "A",
+   "fragmento": "pop",
+   "titulo": "Banda pop completa",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_064",
+    "aac_064",
+    "opus_064",
+    "mp3_086",
+    "aac_086",
+    "opus_086"
+   ]
+  },
+  {
+   "id": "B-voz_hombre",
+   "sesion": "B",
+   "fragmento": "voz_hombre",
+   "titulo": "Voz masculina, banda completa",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_128",
+    "aac_128",
+    "opus_128",
+    "mp3_192",
+    "aac_192",
+    "opus_192"
+   ]
+  },
+  {
+   "id": "B-podcast",
+   "sesion": "B",
+   "fragmento": "podcast",
+   "titulo": "Locución con música de fondo",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_128",
+    "aac_128",
+    "opus_128",
+    "mp3_192",
+    "aac_192",
+    "opus_192"
+   ]
+  },
+  {
+   "id": "B-castanuelas",
+   "sesion": "B",
+   "fragmento": "castanuelas",
+   "titulo": "Castañuelas sintéticas",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_128",
+    "aac_128",
+    "opus_128",
+    "mp3_192",
+    "aac_192",
+    "opus_192"
+   ]
+  },
+  {
+   "id": "B-organo",
+   "sesion": "B",
+   "fragmento": "organo",
+   "titulo": "Acordes de órgano de lengüeta",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_128",
+    "aac_128",
+    "opus_128",
+    "mp3_192",
+    "aac_192",
+    "opus_192"
+   ]
+  },
+  {
+   "id": "B-aplausos",
+   "sesion": "B",
+   "fragmento": "aplausos",
+   "titulo": "Aplausos de público",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_128",
+    "aac_128",
+    "opus_128",
+    "mp3_192",
+    "aac_192",
+    "opus_192"
+   ]
+  },
+  {
+   "id": "B-pop",
+   "sesion": "B",
+   "fragmento": "pop",
+   "titulo": "Banda pop completa",
+   "condiciones": [
+    "ref",
+    "ancla35",
+    "ancla70",
+    "mp3_128",
+    "aac_128",
+    "opus_128",
+    "mp3_192",
+    "aac_192",
+    "opus_192"
+   ]
+  }
+ ],
+ "ruta_audio": "audio/{fragmento}/{condicion}.wav"
+}

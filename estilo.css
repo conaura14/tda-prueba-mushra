@@ -1,0 +1,49 @@
+/*
+VOICE: laboratorio de escucha, preciso y sereno; nada compite con el audio.
+IDEA: la consola de un estudio de escucha: un panel verde profundo con los mandos, el resto en papel blanco.
+PICTURE: el espectrograma en vivo (demo) y la fila de faders (prueba) ocupan el centro.
+COLOUR and TYPE: verde #00463c dominante, blanco, lima #e6f5c8 de apoyo, coral #ff6f59 para lo que suena mal; Inter Tight + Inter.
+LAYOUT: cabecera verde a sangre con el control principal, contenido en una columna de 1100 px.
+*/
+:root{color-scheme:light dark;
+  --verde:#00463c;--verde-2:#0b5c50;--lima:#e6f5c8;--coral:#ff6f59;
+  --bg:light-dark(#ffffff,#0d1715);--ink:light-dark(#14201e,#e9f1ee);--ink-2:light-dark(#53625f,#9fb2ad);
+  --linea:light-dark(#dfe6e4,#243431);--panel:light-dark(#f4f7f6,#14211f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:700}
+h2{font-size:clamp(22px,2.6vw,28px)}
+h3{font-size:18px}
+a{color:inherit}
+.cabecera{background:var(--verde);color:#fff;padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.cabecera p{color:var(--lima);max-width:68ch;margin:.2em 0 0}
+.cabecera .migas{font-size:14px;color:var(--lima);margin-bottom:14px}
+.cabecera .migas a{color:#fff}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.ancho{max-width:1100px;margin:0 auto}
+.nota{font-size:14px;color:var(--ink-2)}
+button,select,input{font:inherit}
+.boton{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--verde);background:var(--verde);color:#fff;font-weight:600;cursor:pointer}
+.boton.secundario{background:transparent;color:var(--ink);border-color:var(--linea)}
+.boton:disabled{opacity:.45;cursor:not-allowed}
+.boton:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--linea);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
+.cabecera .chip{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.cabecera .chip[aria-pressed=true]{background:var(--lima);color:var(--verde);border-color:var(--lima)}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.tarjeta{border:1px solid var(--linea);border-radius:14px;padding:22px;background:var(--panel)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--linea);background:var(--bg);color:var(--ink)}
+.progreso{height:8px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin-top:16px}
+.progreso>i{display:block;height:100%;background:var(--lima);width:0;transition:width .3s}
+.aviso{border-left:4px solid var(--coral);padding:10px 14px;background:var(--panel);border-radius:0 10px 10px 0}
+.oculto{display:none!important}
+table{border-collapse:collapse;width:100%}
+td,th{padding:8px 10px;border-bottom:1px solid var(--linea);text-align:left}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

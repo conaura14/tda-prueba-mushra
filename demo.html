@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qué se pierde al comprimir</title>
+<meta name="claude:search" content="Demo interactiva para escuchar y ver qué elimina cada códec de audio (MP3, AAC y Opus) a 64, 86, 128 y 192 kbps. Se elige un fragmento, se cambia sin cortes entre el original, la versión comprimida y la diferencia entre ambos, con un espectrograma en vivo y las métricas medidas. Incluye un juego para adivinar la tasa a ciegas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.selector{display:grid;gap:14px;margin-top:22px}
+.selector .fila-sel{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.selector .rotulo{width:92px;font-size:14px;color:var(--lima)}
+.escenario{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px}
+.fig{position:relative;min-height:360px;border-radius:14px;overflow:hidden;background:#06231f}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.ejes{position:absolute;right:8px;top:0;bottom:0;pointer-events:none}
+.ejes span{position:absolute;right:0;white-space:nowrap;transform:translateY(-50%);font-size:12px;color:#cfe9dd;background:rgba(6,35,31,.7);padding:0 4px;border-radius:4px}
+.estado-fig{position:absolute;left:12px;top:10px;font-size:13px;color:var(--lima)}
+.botonera{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.botonera .boton{min-height:56px;font-size:16px}
+.botonera .boton[aria-pressed=true]{background:var(--coral);border-color:var(--coral)}
+.extra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;font-size:14px}
+.extra input{accent-color:var(--verde);width:20px;height:20px}
+.ficha dl{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:0}
+.ficha dt{color:var(--ink-2)}
+.ficha dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.barras{display:grid;gap:8px;margin-top:10px}
+.barra{display:grid;grid-template-columns:52px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}
+.barra .pista{height:14px;background:var(--linea);border-radius:4px;overflow:hidden}
+.barra .pista i{display:block;height:100%;border-radius:0 4px 4px 0}
+.barra .num{text-align:right;font-variant-numeric:tabular-nums}
+.reto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.marcador{font:700 44px/1 "Inter Tight",Inter,sans-serif;color:var(--verde)}
+@media(max-width:820px){.escenario,.reto{grid-template-columns:minmax(0,1fr)}.selector .rotulo{width:100%}}
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <div class="ancho">
+    <div class="migas"><a href="index.html">Laboratorio de códecs</a> › Demo</div>
+    <h1>¿Qué se pierde al comprimir?</h1>
+    <p id="reto-frag">Elige un fragmento, un códec y una tasa. Cambia entre el original, la versión comprimida y la diferencia: lo que suena en «Diferencia» es exactamente lo que el códec ha tirado o añadido.</p>
+    <div class="selector">
+      <div class="fila-sel"><span class="rotulo">Fragmento</span><div class="chips" id="s-frag"></div></div>
+      <div class="fila-sel"><span class="rotulo">Códec</span><div class="chips" id="s-codec"></div></div>
+      <div class="fila-sel"><span class="rotulo">Tasa</span><div class="chips" id="s-tasa"></div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band"><div class="ancho escenario">
+  <div>
+    <div class="fig" id="fig"><canvas id="lienzo" aria-label="Espectrograma en tiempo real"></canvas><div class="ejes" id="ejes"></div><div class="estado-fig" id="estado-fig">Pulsa un botón para escuchar</div></div>
+    <div class="botonera">
+      <button class="boton" id="b-ref" type="button" aria-pressed="false">1 · Original</button>
+      <button class="boton" id="b-cod" type="button" aria-pressed="false">2 · Comprimido</button>
+      <button class="boton" id="b-dif" type="button" aria-pressed="false">3 · Diferencia</button>
+    </div>
+    <div class="extra">
+      <label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:400"><input type="checkbox" id="amplificar"> Subir la diferencia 20 dB para oírla mejor</label>
+      <button class="boton secundario" id="b-parar" type="button">■ Parar</button>
+    </div>
+  </div>
+  <aside class="ficha tarjeta" aria-live="polite">
+    <h3 id="f-titulo">Medidas</h3>
+    <dl id="f-datos"></dl>
+    <h3 style="margin-top:20px">Margen bajo la máscara a esta tasa</h3>
+    <p class="nota" style="margin:0">Cuanto más larga la barra, más por debajo del umbral de audición queda el ruido (−NMR, dB).</p>
+    <div class="barras" id="f-barras"></div>
+  </aside>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="ancho reto">
+  <div>
+    <h2>Reto a ciegas: ¿a qué tasa está?</h2>
+    <p>Se elige al azar un códec y una tasa del fragmento actual. Compara «Misterio» con el original y apuesta por la tasa. Funciona bien en clase con votación a mano alzada.</p>
+    <div class="chips"><button class="boton" id="r-nueva" type="button">Nueva ronda</button><button class="boton secundario" id="r-ref" type="button">Original</button><button class="boton secundario" id="r-mis" type="button">Misterio</button></div>
+    <p style="margin-top:16px">Tu apuesta:</p>
+    <div class="chips" id="r-opciones"></div>
+    <p id="r-resultado" class="nota" style="font-size:16px"></p>
+  </div>
+  <div class="tarjeta"><p class="nota" style="margin:0">Aciertos</p><div class="marcador" id="r-marcador">0 / 0</div><p class="nota">Acertar el códec no cuenta: solo la tasa. Pista: el ancho de banda del espectrograma delata a MP3 y AAC a 64 kbps.</p></div>
+</div></section>
+</main>
+
+<script src="comun.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba MUSHRA de códecs</title>
+<meta name="claude:search" content="Prueba de escucha MUSHRA (ITU-R BS.1534-3) para comparar MP3, AAC y Opus a 64, 86, 128 y 192 kbps. El oyente escucha una referencia y puntúa de 0 a 100 cada versión codificada con deslizadores, cambiando entre ellas sin cortes. Parecido a webMUSHRA o a una consola de escucha de estudio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.consola{display:grid;gap:10px}
+.fila{display:grid;grid-template-columns:96px minmax(0,1fr) 52px;gap:14px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid var(--linea);background:var(--panel)}
+.fila.sonando{border-color:var(--verde);box-shadow:0 0 0 2px var(--verde) inset}
+.fila .boton{width:100%;padding:0 8px}
+.fila.sin-oir .boton{background:transparent;color:var(--ink);border-color:var(--verde)}
+.valor{font:700 20px/1 "Inter Tight",Inter,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range].fader{width:100%;height:44px;accent-color:var(--verde);cursor:pointer}
+.escala{display:grid;grid-template-columns:96px minmax(0,1fr) 52px;gap:14px;padding:0 12px;font-size:13px;color:var(--ink-2)}
+.escala div{display:grid;grid-template-columns:repeat(5,1fr);text-align:center}
+.escala span{border-left:1px solid var(--linea)}
+.referencia{background:var(--lima);border-color:var(--lima)}
+.referencia .boton{background:var(--verde)}
+.mandos{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.tiempo{position:relative;height:44px;flex:1 1 260px}
+.tiempo .pista{position:absolute;top:19px;left:0;right:0;height:6px;border-radius:9px;background:var(--linea)}
+.tiempo .zona{position:absolute;top:19px;height:6px;background:var(--verde);border-radius:9px;opacity:.5}
+.tiempo .cursor{position:absolute;top:10px;width:3px;height:24px;background:var(--coral);border-radius:2px}
+.region{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink-2)}
+.region input{width:150px;accent-color:var(--verde)}
+@media(max-width:600px){.fila,.escala{grid-template-columns:72px minmax(0,1fr) 40px;gap:8px}.escala div span{font-size:11px}}
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <div class="ancho">
+    <div class="migas"><a href="index.html">Laboratorio de códecs</a> › Prueba de escucha</div>
+    <h1 id="titulo">Prueba de escucha MUSHRA</h1>
+    <p id="subtitulo">Compara versiones comprimidas de un mismo fragmento con el original y puntúa su calidad.</p>
+    <div class="progreso" aria-hidden="true"><i id="barra"></i></div>
+  </div>
+</header>
+
+<main class="band"><div class="ancho">
+
+<section id="v-inicio">
+  <div class="tarjetas">
+    <div class="tarjeta">
+      <h2>Antes de empezar</h2>
+      <p>Usa <strong>auriculares</strong> en un sitio tranquilo y ajusta el volumen a un nivel cómodo con la referencia; no lo cambies durante la prueba. Calcula unos 25 minutos para las dos sesiones.</p>
+      <p>En cada pantalla oirás la <strong>referencia</strong> (el original) y varias versiones sin nombre. Una de ellas es el propio original escondido: si no notas diferencia con la referencia, ponle 100.</p>
+      <p class="nota">Tus respuestas se guardan con el alias que elijas, sin tu nombre real, y solo se usan para el trabajo de la asignatura TDA de la ETSIT.</p>
+    </div>
+    <form class="tarjeta" id="form-oyente">
+      <h2>Tus datos</h2>
+      <label for="alias">Alias (sin tu nombre real)</label>
+      <input id="alias" type="text" required maxlength="40" autocomplete="off" placeholder="p. ej. oyente-tda-07">
+      <label for="edad">Edad</label>
+      <select id="edad"><option>18-21</option><option>22-25</option><option>26-30</option><option>Más de 30</option></select>
+      <label for="auriculares">Auriculares</label>
+      <select id="auriculares"><option>Cerrados / de estudio</option><option>Abiertos</option><option>Intraurales con cable</option><option>Inalámbricos (Bluetooth)</option></select>
+      <label for="experiencia">Experiencia de escucha</label>
+      <select id="experiencia"><option>Ninguna en especial</option><option>Toco un instrumento o canto</option><option>Hago mezcla, producción o sonido</option><option>He hecho pruebas de escucha antes</option></select>
+      <label for="sesion">Qué sesiones vas a hacer</label>
+      <select id="sesion"><option value="AB">Las dos (recomendado)</option><option value="A">Solo A: tasas bajas</option><option value="B">Solo B: tasas altas</option></select>
+      <p class="nota" id="aviso-bt" hidden>Con auriculares Bluetooth el audio se vuelve a comprimir antes de llegar a tus oídos; si puedes, usa unos con cable.</p>
+      <p><button class="boton" type="submit">Empezar con el entrenamiento</button></p>
+      <p class="nota" id="reanudar" hidden></p>
+    </form>
+  </div>
+</section>
+
+<section id="v-pantalla" class="oculto" aria-live="polite">
+  <h2 id="p-titulo"></h2>
+  <p class="nota" id="p-ayuda"></p>
+  <div class="mandos">
+    <button class="boton secundario" id="b-parar" type="button">■ Parar (espacio)</button>
+    <div class="tiempo" aria-hidden="true"><div class="pista"></div><div class="zona" id="zona"></div><div class="cursor" id="cursor"></div></div>
+  </div>
+  <div class="region">
+    <span>Repetir solo un trozo:</span>
+    <label class="oculto" for="r-ini">Inicio</label><input type="range" id="r-ini" min="0" max="1000" value="0" aria-label="Inicio del bucle">
+    <label class="oculto" for="r-fin">Fin</label><input type="range" id="r-fin" min="0" max="1000" value="1000" aria-label="Fin del bucle">
+    <span id="r-texto"></span>
+  </div>
+  <div class="escala" aria-hidden="true"><span></span><div><span>Mala</span><span>Pobre</span><span>Aceptable</span><span>Buena</span><span>Excelente</span></div><span></span></div>
+  <div class="consola" id="consola"></div>
+  <p class="aviso oculto" id="p-falta"></p>
+  <div class="mandos"><button class="boton" id="b-siguiente" type="button">Siguiente</button><span class="nota" id="p-cargando"></span></div>
+</section>
+
+<section id="v-fin" class="oculto">
+  <h2>¡Gracias! Has terminado</h2>
+  <p id="f-estado"></p>
+  <div class="mandos">
+    <button class="boton" id="b-descargar" type="button">Descargar mis respuestas (CSV)</button>
+    <button class="boton secundario" id="b-copiar" type="button">Copiar respuestas</button>
+  </div>
+  <p class="nota">Si el guardado automático no ha funcionado, envía el CSV a quien organiza la prueba.</p>
+  <textarea id="f-csv" rows="6" style="width:100%;font:13px ui-monospace,monospace" readonly aria-label="Respuestas en CSV"></textarea>
+</section>
+
+</div></main>
+<script src="comun.js"></script>
+<script src="mushra.js"></script>
+</body>
+</html>
